@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Börse und Stellen</title><link rel="manifest" href="/app-mercatino.webmanifest"><meta name="theme-color" content="#3C7DB0"><link rel="apple-touch-icon" href="/app-mercatino-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Börse und Stellen</title><link rel="manifest" href="/app-mercatino.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/app-mercatino-192.png"><meta name="apple-mobile-web-app-title" content="Börse"><meta name="theme-color" content="#3C7DB0"><link rel="apple-touch-icon" href="/app-mercatino-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#fffaf3}nav{display:flex;position:sticky;top:0;background:#3C7DB0;}nav button{flex:1;border:0;background:none;color:#fff;font:600 16px system-ui;padding:14px 8px;cursor:pointer;opacity:.7;border-bottom:4px solid transparent}nav button.on{opacity:1;border-bottom-color:#ffd84a}iframe{display:block;width:100%;height:calc(100% - 52px);border:0}</style></head>
 <body><nav><button class="on" data-src="/mercatino.html">🛒 Börse</button><button data-src="/stellenmarkt.html">💼 Stellen</button></nav>
 <iframe id="fr" src="/mercatino.html" title="Börse und Stellen"></iframe>
@@ -18,4 +18,4 @@
  btn.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){bar.style.display='none';dp=null})};
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){txt.innerHTML="Auf dem iPhone: <b>Teilen</b> tippen und dann <b>\u201eZum Home-Bildschirm\u201c</b>.";bar.style.display='flex'}
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script></body></html>
