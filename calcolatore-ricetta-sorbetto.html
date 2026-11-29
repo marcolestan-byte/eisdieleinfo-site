@@ -80,7 +80,7 @@ input[disabled]{background:#f1ebe0;color:#7a6f63;}
   <section class="card" id="ambCard">
     <h2 class="sec-h" style="margin-top:0;">1 · Umgebungsbedingungen</h2>
     <div class="form-grid">
-      <div class="field"><label>Produkt</label><select id="aTipo"><option value="crema">Milcheis (Crema)</option><option value="sorbetto">Fruchtsorbet</option></select></div>
+      <div class="field"><label>Produkt</label><select id="aTipo"><option value="crema">Milcheis (Crema)</option><option value="crema_sl">Laktosefreies Milcheis</option><option value="vegano">Veganes Eis (ohne Milch)</option><option value="sorbetto">Fruchtsorbet</option></select></div>
       <div class="field"><label>Rezeptmenge gesamt (g)</label><input type="number" step="10" min="100" id="aTot" value="1000"></div>
       <div class="field"><label>Vitrinentemperatur (°C)</label><input type="number" step="0.5" id="aTvet" value="-13"></div>
       <div class="field"><label>Temperatur Lagertruhe / Kühlzelle (°C)</label><input type="number" step="0.5" id="aTcons" value="-18"></div>
@@ -92,10 +92,13 @@ input[disabled]{background:#f1ebe0;color:#7a6f63;}
 
     <h2 class="sec-h">2 · Zutaten des Rezepts</h2>
     <div class="hint">Die Zutaten sind für Milcheis und Sorbet dieselben (Milch nur für Milcheis, Frucht nur für Sorbet). Die mit «automatisch berechnet» gekennzeichneten Zutaten bestimmt der Rechner: Saccharose und Dextrose, um den erforderlichen PAC zu erreichen, Milch (Milcheis) bzw. Wasser (Sorbet), um die Gesamtmenge zu schließen. Die übrigen wählst du selbst.</div>
+    <div class="hint" style="margin-top:6px;"><strong>Neutro, Basis, Verdickungsmittel und Emulgator sind verschiedene Produkte.</strong> Das <strong>Neutro</strong> ist eine fertige Mischung aus Stabilisatoren und Emulgatoren. Die <strong>Basis</strong> ist ein Komplettpulver mit Zucker, Milch- bzw. Pflanzenproteinen und Fett: Sie ist je nach Eissorte verschieden (Milch, laktosefrei, vegan, Frucht). Das <strong>Verdickungsmittel</strong> ist nur Stabilisatorgummi (Johannisbrotkernmehl, Guar …). Der <strong>Emulgator</strong> wird nur bei Eis mit Fett gebraucht. In der Regel addiert man sie nicht: Nimm das Neutro, oder Verdickungsmittel + Emulgator, oder eine Komplettbasis. Die Werte der Basis sind typische Startwerte: Ersetze sie durch die Angaben aus dem Datenblatt deines Produkts.</div>
     <div class="form-grid">
-      <div class="field cremaOnly"><label>Vollmilch 3,5 % Fett <em class="auto">(automatisch berechnet)</em></label><input type="text" value="—" disabled></div>
-      <div class="field cremaOnly"><label>Sahne 35 % (% der Gesamtmenge)</label><input type="number" step="1" min="0" id="aPanna" value="10"></div>
-      <div class="field cremaOnly"><label>Magermilchpulver (g pro kg)</label><input type="number" step="1" min="0" id="aSmp" value="45"></div>
+      <div class="field cremaOnly"><label><span id="aLatteLbl">Vollmilch 3,5 % Fett</span> <em class="auto">(automatisch berechnet)</em></label><input type="text" value="—" disabled></div>
+      <div class="field latteOnly"><label>Sahne 35 % (% der Gesamtmenge)</label><input type="number" step="1" min="0" id="aPanna" value="10"></div>
+      <div class="field latteOnly"><label>Magermilchpulver (g pro kg)</label><input type="number" step="1" min="0" id="aSmp" value="45"></div>
+      <div class="field vegOnly"><label>Pflanzenfett: Kokos, Kakaobutter (g pro kg)</label><input type="number" step="1" min="0" id="aGrasso" value="60"></div>
+      <div class="field vegOnly"><label>Pflanzliches Proteinpulver (g pro kg)</label><input type="number" step="1" min="0" id="aProt" value="40"></div>
       <div class="field sorbOnly"><label>Frucht</label><select id="aFrutta"></select></div>
       <div class="field sorbOnly"><label>Frucht (% der Gesamtmenge)</label><input type="number" step="1" min="0" max="90" id="aFruttaPc" value="30"></div>
       <div class="field sorbOnly altroOnly"><label>PAC der Frucht (pro 100 g)</label><input type="number" step="0.1" id="aCpac" value="12"></div>
@@ -113,7 +116,14 @@ input[disabled]{background:#f1ebe0;color:#7a6f63;}
       <div class="field pastaAltro"><label>POD der Paste (pro 100 g)</label><input type="number" step="0.1" id="aPpod" value="10"></div>
       <div class="field pastaAltro"><label>Wasser in der Paste (%)</label><input type="number" step="1" min="0" max="100" id="aPacq" value="5"></div>
       <div class="field pastaAltro"><label>Fett in der Paste (%)</label><input type="number" step="1" min="0" max="100" id="aPfat" value="0"></div>
-      <div class="field"><label>Stabilisator / Neutro (g pro kg, Grunddosis)</label><input type="number" step="0.5" min="0" id="aStab" value="4"></div>
+      <div class="field"><label id="aBaseLbl">Fertige Milchbasis (g pro kg)</label><input type="number" step="5" min="0" id="aBaseG" value="0"></div>
+      <div class="field baseDet"><label>PAC der Basis (pro 100 g)</label><input type="number" step="1" id="aBpac" value="60"></div>
+      <div class="field baseDet"><label>POD der Basis (pro 100 g)</label><input type="number" step="1" id="aBpod" value="55"></div>
+      <div class="field baseDet"><label>Wasser in der Basis (%)</label><input type="number" step="1" min="0" max="100" id="aBh2o" value="3"></div>
+      <div class="field baseDet"><label>Fett in der Basis (%)</label><input type="number" step="1" min="0" max="100" id="aBfat" value="6"></div>
+      <div class="field"><label>Neutro (g pro kg, Grunddosis)</label><input type="number" step="0.5" min="0" id="aStab" value="4"></div>
+      <div class="field"><label>Verdickungsmittel / reiner Stabilisator (g pro kg)</label><input type="number" step="0.5" min="0" id="aAdd" value="0"></div>
+      <div class="field cremaOnly"><label>Emulgator (g pro kg)</label><input type="number" step="0.5" min="0" id="aEmu" value="0"></div>
     </div>
 
     <h2 class="sec-h">3 · Ergebnis</h2>
@@ -128,7 +138,7 @@ input[disabled]{background:#f1ebe0;color:#7a6f63;}
 </div>
 
 <script>
-const STR = {"lang": "de", "title": "Eisrezept und Umgebungsbedingungen — Eisdielen Zutatenvergleich", "desc": "Kostenloser Rechner: Rezept für Milcheis oder Sorbet in Gramm, abgestimmt auf Vitrinentemperatur, Lagertemperatur, Raumtemperatur und Luftfeuchtigkeit.", "back": "← Zurück zum Produktvergleich", "hub": "← Zurück zu Eisrezepte", "hubhref": "/ricette-gelato.html", "h1": "🌡️ Eisrezept und Umgebungsbedingungen", "intro": "Gib die Bedingungen deiner Eisdiele ein: Der Rechner bilanziert die Zucker (PAC/POD) so, dass das Eis bei der Vitrinentemperatur die richtige Konsistenz hat, prüft das Verhalten in der Lagertruhe und warnt dich, wenn die Luftfeuchtigkeit Probleme macht. Alle Werte sind <strong>Ausgangswerte, die du mit eigenen Tests kalibrieren solltest</strong>: Prüfe immer mit Thermometer und Refraktometer.", "sec_cond": "1 · Umgebungsbedingungen", "sec_rec": "2 · Zutaten des Rezepts", "sec_res": "3 · Ergebnis", "f_auto": "automatisch berechnet", "hint_ing": "Die Zutaten sind für Milcheis und Sorbet dieselben (Milch nur für Milcheis, Frucht nur für Sorbet). Die mit «automatisch berechnet» gekennzeichneten Zutaten bestimmt der Rechner: Saccharose und Dextrose, um den erforderlichen PAC zu erreichen, Milch (Milcheis) bzw. Wasser (Sorbet), um die Gesamtmenge zu schließen. Die übrigen wählst du selbst.", "f_glu": "Glukosesirup DE 38–40 (g pro kg)", "f_inu": "Inulin (g pro kg)", "f_acqua_c": "Zugesetztes Wasser (g pro kg)", "f_pasta": "Geschmackspaste", "f_pastag": "Paste (g pro kg)", "f_ppac": "PAC der Paste (pro 100 g)", "f_ppod": "POD der Paste (pro 100 g)", "f_pacq": "Wasser in der Paste (%)", "f_pfat": "Fett in der Paste (%)", "f_tipo": "Produkt", "o_crema": "Milcheis (Crema)", "o_sorb": "Fruchtsorbet", "f_tot": "Rezeptmenge gesamt (g)", "f_tvet": "Vitrinentemperatur (°C)", "f_tcons": "Temperatur Lagertruhe / Kühlzelle (°C)", "f_tloc": "Raumtemperatur (°C)", "f_umid": "Relative Luftfeuchtigkeit im Raum (%)", "btn_meteo": "📍 Wetter am Standort abrufen", "meteo_wait": "Standort wird ermittelt…", "meteo_ok": "Außenwetter erfasst: {t} °C, Luftfeuchtigkeit {u} %. Das sind Außenwerte: korrigiere sie mit den Werten deiner Eisdiele.", "meteo_no": "Der Browser unterstützt keine Standortbestimmung.", "meteo_err": "Wetterdaten derzeit nicht verfügbar.", "meteo_deny": "Standortfreigabe verweigert.", "f_panna": "Sahne 35 % (% der Gesamtmenge)", "f_smp": "Magermilchpulver (g pro kg)", "f_stab": "Stabilisator / Neutro (g pro kg, Grunddosis)", "f_dex": "Dextrose: Anteil an Saccharose + Dextrose (%)", "f_frutta": "Frucht", "f_fruttapc": "Frucht (% der Gesamtmenge)", "f_cpac": "PAC der Frucht (pro 100 g)", "f_cpod": "POD der Frucht (pro 100 g)", "f_cacq": "Wasser in der Frucht (%)", "hint_cond": "Typische Werte: Vitrine −12 bis −14 °C, Lagertruhe −18 bis −20 °C. Ein warmer, feuchter Raum erwärmt die Eisoberfläche und fördert Kondenswasser und Eiskristalle.", "th_ing": "Zutat", "th_g": "Gramm", "th_pc": "%", "i_latte": "Vollmilch 3,5 % Fett", "i_panna": "Frische Sahne 35 %", "i_smp": "Magermilchpulver", "i_sacc": "Saccharose", "i_dex": "Dextrose", "i_glu": "Glukosesirup (DE 38–40)", "i_inu": "Inulin", "i_pasta": "Paste", "i_stab": "Stabilisator / Neutro", "i_frutta": "Frucht", "i_acqua": "Wasser", "i_tot": "Gesamt", "r_pac": "Erreichter PAC", "r_pod": "Erreichter POD", "r_sec": "Trockenmasse (%)", "r_fat": "Fett (%)", "r_tf": "Geschätzter Gefrierpunkt", "r_ice_v": "Gefrorenes Wasser in der Vitrine", "r_ice_e": "Gefrorenes Wasser (Oberfläche, warmer Raum)", "r_ice_c": "Gefrorenes Wasser in der Lagertruhe", "r_tvet_eff": "Effektive Temperatur in der Vitrine", "r_dew": "Taupunkt des Raums", "r_stab": "Verwendete Stabilisatordosis", "tgt": "Ziel", "tgt_pac": "Erforderlicher PAC aus Vitrine und Wassergehalt", "rng_pod": "empfohlener Bereich", "rng_solids": "Richtbereich", "ok_pod": "✅ POD im empfohlenen Bereich", "out_pod": "⚠️ POD außerhalb des empfohlenen Bereichs: ändere den Dextroseanteil, den Glukosesirup oder die Sahne-/Frucht-/Pastenmenge.", "ok_solids": "✅ Trockenmasse im Richtbereich", "out_solids": "⚠️ Trockenmasse außerhalb des Richtbereichs (siehe Hinweise unten).", "solids_low": "Trockenmasse niedrig: das Eis wird wässrig und bildet Kristalle. Mehr Magermilchpulver oder Stabilisator (Crema) bzw. mehr Frucht (Sorbet).", "solids_high": "Trockenmasse hoch: das Eis wird schwer und wenig frisch. Weniger Magermilchpulver oder Sahne.", "infeasible": "⚠️ Rezept mit diesen Werten nicht machbar: die Summe der Zutaten übersteigt die Gesamtmenge. Reduziere Sahne, Milchpulver, Frucht, Glukosesirup, Inulin, Paste oder Stabilisator.", "adv_title": "Hinweise zu den Umgebungsbedingungen", "a_vet_warm": "Die Vitrine ist wärmer als −11 °C: das Eis wird weich und weniger stabil. Wenn möglich, die Betriebstemperatur senken.", "a_vet_cold": "Die Vitrine ist kälter als −16 °C: das Eis ist hart; das Rezept wurde weicher eingestellt (höherer PAC), prüfe aber, die Temperatur etwas anzuheben.", "a_vet_ok": "Vitrinentemperatur im typischen Bereich (−11 / −16 °C).", "a_cons_warm": "Die Lagertruhe ist wärmer als die Vitrine: das Eis wird vor dem Verkauf weich und Kristalle wachsen (Rekristallisation). Stelle die Truhe mindestens auf Vitrinentemperatur.", "a_cons_mid": "Lagertruhe über −15 °C: Vorsicht vor Rekristallisation bei längerer Lagerung; Produkte innerhalb weniger Tage verbrauchen.", "a_cons_hard": "In der Lagertruhe ist das Eis sehr hart ({f} % gefrorenes Wasser): vor der Entnahme auf Serviertemperatur temperieren lassen.", "a_cons_ok": "Lagertruhe passend: das Eis lässt sich gut zur Vitrine hin temperieren.", "a_room_hot": "Warmer Raum ({t} °C): die Oberfläche in der Vitrine erwärmt sich um etwa {d} °C und das Eis wird weicher; deshalb wurde das Rezept etwas fester eingestellt (niedrigerer PAC).", "a_rh_low": "Niedrige oder mittlere Luftfeuchtigkeit: kein besonderes Problem.", "a_rh_mid": "Mittel bis hohe Luftfeuchtigkeit ({u} %): Kondenswasser am Glas kontrollieren und Behälter geschlossen halten.", "a_rh_high": "Hohe Luftfeuchtigkeit ({u} %): Gefahr von Kondenswasser an kalten Flächen und Eiskristallen an der Oberfläche. Der Stabilisator wurde um 20 % erhöht, und Saccharose ist besser als Dextrose (hygroskopischer).", "a_dew": "Taupunkt {d} °C: an Flächen, die kälter sind (Glas, Ränder, Wände), bildet sich Kondenswasser.", "a_both": "Warmer, feuchter Raum: Behälter immer abdecken, die Vitrine seltener öffnen und das Eis häufiger umschlagen.", "disclaimer_calc": "Methode: der erforderliche PAC wird so berechnet, dass bei Vitrinentemperatur etwa 82 % des Wassers gefroren sind (Schätzung über die Gefrierpunktserniedrigung). Die Korrekturwerte für warmen Raum und Luftfeuchtigkeit sind Ausgangswerte, die du mit eigenen Tests kalibrieren solltest.", "copy_btn": "Rezept kopieren", "copied": "Rezept kopiert.", "footer1": "Eisdielen Zutatenvergleich — unabhängige Plattform, ohne Sponsoring.", "footer_home": "Zurück zur Startseite", "discl": "Das Portal bündelt in einer einzigen Suche alles, was die Eisdiele braucht, mit direkten Links zu den Herstellern. Hinweis: Die auf diesem Portal enthaltenen Daten dienen ausschließlich der Information. Der Vergleich ist rein theoretisch und beruht auf den von den Unternehmen veröffentlichten bzw. im Web verfügbaren Daten. Es werden weder Kosten noch andere wirtschaftliche Parameter angegeben.", "btn_calc": "Rezept berechnen", "free_first": "Kostenlos testen: 2 komplette Rezepte, ohne Anmeldung und ohne Zahlung.", "free_used": "Die 2 kostenlosen Rezepte sind aufgebraucht.", "unlocked_note": "Unbegrenzter Zugang freigeschaltet ✓", "pw_title": "Die 2 kostenlosen Rezepte sind aufgebraucht", "pw_text": "War der Rechner hilfreich? Um ihn ohne Einschränkung weiter zu nutzen, genügt eine einmalige Zahlung: Nach der Zahlung senden wir dir einen Freischaltcode an die E-Mail-Adresse, mit der du bezahlt hast, in der Regel innerhalb von 24 Stunden. Du zahlst nur einmal, der Code hat kein Ablaufdatum.", "pw_btn": "{p} per PayPal zahlen", "pw_have": "Du hast schon einen Code?", "pw_ph": "Code eingeben", "pw_unlock": "Freischalten", "pw_ok": "Code gültig: Zugang freigeschaltet. Danke!", "pw_bad": "Ungültiger Code. Bitte prüfe die Eingabe.", "pw_note": "Der Code ist persönlich: bitte nicht weitergeben.", "copyr": "© 2026 Marco Lestan, alle Rechte vorbehalten", "terms": "Nutzungsbedingungen", "termshref": "/nutzungsbedingungen.html", "unit_c": "°C", "trial_left": "Noch {d} von 2 kostenlosen Rezepten.", "pw_offer": "🎁 Einführungsangebot: {p} statt 15 € (bis 31.01.2027).", "pw_consent": "Ich stimme ausdrücklich zu, dass der Zugang vor Ablauf der Widerrufsfrist freigeschaltet wird. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Freischaltung mein Widerrufsrecht verliere.", "pw_consent_need": "Bitte zuerst das Kästchen oben bestätigen."};
+const STR = {"lang": "de", "title": "Eisrezept und Umgebungsbedingungen — Eisdielen Zutatenvergleich", "desc": "Kostenloser Rechner: Rezept für Milcheis oder Sorbet in Gramm, abgestimmt auf Vitrinentemperatur, Lagertemperatur, Raumtemperatur und Luftfeuchtigkeit.", "back": "← Zurück zum Produktvergleich", "hub": "← Zurück zu Eisrezepte", "hubhref": "/ricette-gelato.html", "h1": "🌡️ Eisrezept und Umgebungsbedingungen", "intro": "Gib die Bedingungen deiner Eisdiele ein: Der Rechner bilanziert die Zucker (PAC/POD) so, dass das Eis bei der Vitrinentemperatur die richtige Konsistenz hat, prüft das Verhalten in der Lagertruhe und warnt dich, wenn die Luftfeuchtigkeit Probleme macht. Alle Werte sind <strong>Ausgangswerte, die du mit eigenen Tests kalibrieren solltest</strong>: Prüfe immer mit Thermometer und Refraktometer.", "sec_cond": "1 · Umgebungsbedingungen", "sec_rec": "2 · Zutaten des Rezepts", "sec_res": "3 · Ergebnis", "f_auto": "automatisch berechnet", "hint_ing": "Die Zutaten sind für Milcheis und Sorbet dieselben (Milch nur für Milcheis, Frucht nur für Sorbet). Die mit «automatisch berechnet» gekennzeichneten Zutaten bestimmt der Rechner: Saccharose und Dextrose, um den erforderlichen PAC zu erreichen, Milch (Milcheis) bzw. Wasser (Sorbet), um die Gesamtmenge zu schließen. Die übrigen wählst du selbst.", "f_glu": "Glukosesirup DE 38–40 (g pro kg)", "f_inu": "Inulin (g pro kg)", "f_acqua_c": "Zugesetztes Wasser (g pro kg)", "f_pasta": "Geschmackspaste", "f_pastag": "Paste (g pro kg)", "f_ppac": "PAC der Paste (pro 100 g)", "f_ppod": "POD der Paste (pro 100 g)", "f_pacq": "Wasser in der Paste (%)", "f_pfat": "Fett in der Paste (%)", "f_tipo": "Produkt", "o_crema": "Milcheis (Crema)", "o_sorb": "Fruchtsorbet", "f_tot": "Rezeptmenge gesamt (g)", "f_tvet": "Vitrinentemperatur (°C)", "f_tcons": "Temperatur Lagertruhe / Kühlzelle (°C)", "f_tloc": "Raumtemperatur (°C)", "f_umid": "Relative Luftfeuchtigkeit im Raum (%)", "btn_meteo": "📍 Wetter am Standort abrufen", "meteo_wait": "Standort wird ermittelt…", "meteo_ok": "Außenwetter erfasst: {t} °C, Luftfeuchtigkeit {u} %. Das sind Außenwerte: korrigiere sie mit den Werten deiner Eisdiele.", "meteo_no": "Der Browser unterstützt keine Standortbestimmung.", "meteo_err": "Wetterdaten derzeit nicht verfügbar.", "meteo_deny": "Standortfreigabe verweigert.", "f_panna": "Sahne 35 % (% der Gesamtmenge)", "f_smp": "Magermilchpulver (g pro kg)", "f_stab": "Stabilisator / Neutro (g pro kg, Grunddosis)", "f_dex": "Dextrose: Anteil an Saccharose + Dextrose (%)", "f_frutta": "Frucht", "f_fruttapc": "Frucht (% der Gesamtmenge)", "f_cpac": "PAC der Frucht (pro 100 g)", "f_cpod": "POD der Frucht (pro 100 g)", "f_cacq": "Wasser in der Frucht (%)", "hint_cond": "Typische Werte: Vitrine −12 bis −14 °C, Lagertruhe −18 bis −20 °C. Ein warmer, feuchter Raum erwärmt die Eisoberfläche und fördert Kondenswasser und Eiskristalle.", "th_ing": "Zutat", "th_g": "Gramm", "th_pc": "%", "i_latte": "Vollmilch 3,5 % Fett", "i_panna": "Frische Sahne 35 %", "i_smp": "Magermilchpulver", "i_sacc": "Saccharose", "i_dex": "Dextrose", "i_glu": "Glukosesirup (DE 38–40)", "i_inu": "Inulin", "i_pasta": "Paste", "i_stab": "Stabilisator / Neutro", "i_frutta": "Frucht", "i_acqua": "Wasser", "i_tot": "Gesamt", "r_pac": "Erreichter PAC", "r_pod": "Erreichter POD", "r_sec": "Trockenmasse (%)", "r_fat": "Fett (%)", "r_tf": "Geschätzter Gefrierpunkt", "r_ice_v": "Gefrorenes Wasser in der Vitrine", "r_ice_e": "Gefrorenes Wasser (Oberfläche, warmer Raum)", "r_ice_c": "Gefrorenes Wasser in der Lagertruhe", "r_tvet_eff": "Effektive Temperatur in der Vitrine", "r_dew": "Taupunkt des Raums", "r_stab": "Verwendet: Neutro + Verdickungsmittel", "tgt": "Ziel", "tgt_pac": "Erforderlicher PAC aus Vitrine und Wassergehalt", "rng_pod": "empfohlener Bereich", "rng_solids": "Richtbereich", "ok_pod": "✅ POD im empfohlenen Bereich", "out_pod": "⚠️ POD außerhalb des empfohlenen Bereichs: ändere den Dextroseanteil, den Glukosesirup oder die Sahne-/Frucht-/Pastenmenge.", "ok_solids": "✅ Trockenmasse im Richtbereich", "out_solids": "⚠️ Trockenmasse außerhalb des Richtbereichs (siehe Hinweise unten).", "solids_low": "Trockenmasse niedrig: das Eis wird wässrig und bildet Kristalle. Mehr Magermilchpulver oder Stabilisator (Crema) bzw. mehr Frucht (Sorbet).", "solids_high": "Trockenmasse hoch: das Eis wird schwer und wenig frisch. Weniger Magermilchpulver oder Sahne.", "infeasible": "⚠️ Rezept mit diesen Werten nicht machbar: die Summe der Zutaten übersteigt die Gesamtmenge. Reduziere Sahne, Milchpulver, Frucht, Glukosesirup, Inulin, Paste oder Stabilisator.", "adv_title": "Hinweise zu den Umgebungsbedingungen", "a_vet_warm": "Die Vitrine ist wärmer als −11 °C: das Eis wird weich und weniger stabil. Wenn möglich, die Betriebstemperatur senken.", "a_vet_cold": "Die Vitrine ist kälter als −16 °C: das Eis ist hart; das Rezept wurde weicher eingestellt (höherer PAC), prüfe aber, die Temperatur etwas anzuheben.", "a_vet_ok": "Vitrinentemperatur im typischen Bereich (−11 / −16 °C).", "a_cons_warm": "Die Lagertruhe ist wärmer als die Vitrine: das Eis wird vor dem Verkauf weich und Kristalle wachsen (Rekristallisation). Stelle die Truhe mindestens auf Vitrinentemperatur.", "a_cons_mid": "Lagertruhe über −15 °C: Vorsicht vor Rekristallisation bei längerer Lagerung; Produkte innerhalb weniger Tage verbrauchen.", "a_cons_hard": "In der Lagertruhe ist das Eis sehr hart ({f} % gefrorenes Wasser): vor der Entnahme auf Serviertemperatur temperieren lassen.", "a_cons_ok": "Lagertruhe passend: das Eis lässt sich gut zur Vitrine hin temperieren.", "a_room_hot": "Warmer Raum ({t} °C): die Oberfläche in der Vitrine erwärmt sich um etwa {d} °C und das Eis wird weicher; deshalb wurde das Rezept etwas fester eingestellt (niedrigerer PAC).", "a_rh_low": "Niedrige oder mittlere Luftfeuchtigkeit: kein besonderes Problem.", "a_rh_mid": "Mittel bis hohe Luftfeuchtigkeit ({u} %): Kondenswasser am Glas kontrollieren und Behälter geschlossen halten.", "a_rh_high": "Hohe Luftfeuchtigkeit ({u} %): Gefahr von Kondenswasser an kalten Flächen und Eiskristallen an der Oberfläche. Der Stabilisator wurde um 20 % erhöht, und Saccharose ist besser als Dextrose (hygroskopischer).", "a_dew": "Taupunkt {d} °C: an Flächen, die kälter sind (Glas, Ränder, Wände), bildet sich Kondenswasser.", "a_both": "Warmer, feuchter Raum: Behälter immer abdecken, die Vitrine seltener öffnen und das Eis häufiger umschlagen.", "disclaimer_calc": "Methode: der erforderliche PAC wird so berechnet, dass bei Vitrinentemperatur etwa 82 % des Wassers gefroren sind (Schätzung über die Gefrierpunktserniedrigung). Die Korrekturwerte für warmen Raum und Luftfeuchtigkeit sind Ausgangswerte, die du mit eigenen Tests kalibrieren solltest.", "copy_btn": "Rezept kopieren", "copied": "Rezept kopiert.", "footer1": "Eisdielen Zutatenvergleich — unabhängige Plattform, ohne Sponsoring.", "footer_home": "Zurück zur Startseite", "discl": "Das Portal bündelt in einer einzigen Suche alles, was die Eisdiele braucht, mit direkten Links zu den Herstellern. Hinweis: Die auf diesem Portal enthaltenen Daten dienen ausschließlich der Information. Der Vergleich ist rein theoretisch und beruht auf den von den Unternehmen veröffentlichten bzw. im Web verfügbaren Daten. Es werden weder Kosten noch andere wirtschaftliche Parameter angegeben.", "btn_calc": "Rezept berechnen", "free_first": "Kostenlos testen: 2 komplette Rezepte, ohne Anmeldung und ohne Zahlung.", "free_used": "Die 2 kostenlosen Rezepte sind aufgebraucht.", "unlocked_note": "Unbegrenzter Zugang freigeschaltet ✓", "pw_title": "Die 2 kostenlosen Rezepte sind aufgebraucht", "pw_text": "War der Rechner hilfreich? Um ihn ohne Einschränkung weiter zu nutzen, genügt eine einmalige Zahlung: Nach der Zahlung senden wir dir einen Freischaltcode an die E-Mail-Adresse, mit der du bezahlt hast, in der Regel innerhalb von 24 Stunden. Du zahlst nur einmal, der Code hat kein Ablaufdatum.", "pw_btn": "{p} per PayPal zahlen", "pw_have": "Du hast schon einen Code?", "pw_ph": "Code eingeben", "pw_unlock": "Freischalten", "pw_ok": "Code gültig: Zugang freigeschaltet. Danke!", "pw_bad": "Ungültiger Code. Bitte prüfe die Eingabe.", "pw_note": "Der Code ist persönlich: bitte nicht weitergeben.", "copyr": "© 2026 Marco Lestan, alle Rechte vorbehalten", "terms": "Nutzungsbedingungen", "termshref": "/nutzungsbedingungen.html", "unit_c": "°C", "trial_left": "Noch {d} von 2 kostenlosen Rezepten.", "pw_offer": "🎁 Einführungsangebot: {p} statt 15 € (bis 31.01.2027).", "pw_consent": "Ich stimme ausdrücklich zu, dass der Zugang vor Ablauf der Widerrufsfrist freigeschaltet wird. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Freischaltung mein Widerrufsrecht verliere.", "pw_consent_need": "Bitte zuerst das Kästchen oben bestätigen.", "o_crema_sl": "Laktosefreies Milcheis", "o_vegano": "Veganes Eis (ohne Milch)", "f_latte_crema": "Vollmilch 3,5 % Fett", "f_latte_crema_sl": "Laktosefreie Milch 3,5 % Fett", "f_latte_vegano": "Pflanzendrink (Soja, ungesüßt)", "f_base_crema": "Fertige Milchbasis (g pro kg)", "f_base_crema_sl": "Fertige laktosefreie Basis (g pro kg)", "f_base_vegano": "Fertige vegane Basis (g pro kg)", "f_base_sorbetto": "Fertige Fruchtbasis (g pro kg)", "i_latte_sl": "Laktosefreie Milch 3,5 % Fett", "i_panna_sl": "Laktosefreie Sahne 35 %", "i_smp_sl": "Laktosefreies Magermilchpulver", "i_bev": "Pflanzendrink (Soja, ungesüßt)", "i_grasso": "Pflanzenfett", "i_prot": "Pflanzliches Proteinpulver", "i_neutro": "Neutro", "i_add": "Verdickungsmittel", "i_emu": "Emulgator", "i_base_crema": "Milchbasis", "i_base_crema_sl": "Laktosefreie Basis", "i_base_vegano": "Vegane Basis", "i_base_sorbetto": "Fruchtbasis", "a_neutro_dup": "Das Neutro enthält bereits Stabilisatoren und Emulgatoren: Zusätzliches Verdickungsmittel oder zusätzlicher Emulgator verdoppelt die Dosis. Nur gemeinsam verwenden, wenn du weißt, warum.", "a_base_stab": "Komplettbasen enthalten bereits Stabilisatoren (oft auch Emulgatoren): Mit Basis reduziert oder streicht man meist Neutro, Verdickungsmittel und Emulgator. Prüfe das Datenblatt.", "a_stab_high": "Gesamtdosis an Stabilisatoren und Emulgatoren über 10 g/kg: Das Eis wird leicht gummiartig und schmilzt schlecht.", "a_sl_info": "Laktosefrei: Die in Glucose und Galactose gespaltene Laktose senkt den Gefrierpunkt und süßt die Mischung (geschätzte Werte). Der Rechner reduziert den zugesetzten Zucker entsprechend. Verwende laktosefreie Milch und Sahne.", "a_veg_info": "Vegan: ohne Milch, Sahne und Milchpulver. Die Struktur kommt von Pflanzenfett und pflanzlichem Eiweiß; prüfe immer das Datenblatt deiner veganen Basis."};
 const FRUTTA_DB = [{"nome": "Erdbeere", "pac": 10.1, "pod": 6.4, "h2o": 0.91}, {"nome": "Himbeere", "pac": 12.4, "pod": 7.8, "h2o": 0.86}, {"nome": "Heidelbeere", "pac": 9.7, "pod": 6.1, "h2o": 0.84}, {"nome": "Zitrone", "pac": 4.4, "pod": 2.8, "h2o": 0.9}, {"nome": "Orange", "pac": 14.8, "pod": 9.4, "h2o": 0.87}, {"nome": "Mandarine", "pac": 33.4, "pod": 21.1, "h2o": 0.88}, {"nome": "Apfel", "pac": 19.0, "pod": 12.0, "h2o": 0.86}, {"nome": "Birne", "pac": 16.7, "pod": 10.6, "h2o": 0.84}, {"nome": "Pfirsich", "pac": 11.0, "pod": 7.0, "h2o": 0.89}, {"nome": "Aprikose", "pac": 12.9, "pod": 8.2, "h2o": 0.86}, {"nome": "Banane", "pac": 24.3, "pod": 15.4, "h2o": 0.75}, {"nome": "Mango", "pac": 23.9, "pod": 15.1, "h2o": 0.83}, {"nome": "Ananas", "pac": 19.0, "pod": 12.0, "h2o": 0.86}, {"nome": "Traube", "pac": 29.6, "pod": 18.7, "h2o": 0.81}, {"nome": "Melone", "pac": 14.1, "pod": 8.9, "h2o": 0.9}, {"nome": "Wassermelone", "pac": 7.0, "pod": 4.4, "h2o": 0.92}, {"nome": "Frische Kokosnuss", "pac": 17.9, "pod": 11.3, "h2o": 0.47}, {"nome": "Apfelsaft 100 %", "pac": 19.0, "pod": 12.0, "h2o": 0.88}, {"nome": "Orangensaft 100 %", "pac": 14.8, "pod": 9.4, "h2o": 0.88}, {"nome": "Roter Traubensaft 100 %", "pac": 29.6, "pod": 18.7, "h2o": 0.84}, {"nome": "Energydrink Typ Red Bull (mit Zucker, entgast)", "pac": 15.0, "pod": 9.7, "h2o": 0.89}, {"nome": "Cola klassisch (mit Zucker, entgast)", "pac": 10.6, "pod": 10.6, "h2o": 0.89}, {"nome": "Prosecco (11 % vol)", "pac": 65.0, "pod": 1.5, "h2o": 0.89}, {"nome": "Radler: Bier + Limonade (2,5 % vol)", "pac": 21.0, "pod": 6.5, "h2o": 0.92}, {"nome": "Grapefruit-Bier (2,5 % vol)", "pac": 22.0, "pod": 7.0, "h2o": 0.92}, {"nome": "100%-Fruchtsaft (Durchschnitt)", "pac": 27.6, "pod": 17.4, "h2o": 0.88}, {"nome": "Andere Frucht (Werte selbst eingeben)", "pac": 0, "pod": 0, "h2o": 0.85}];
 const PASTE_DB = [{"nome": "Keine Paste", "pac": 0, "pod": 0, "h2o": 0, "fat": 0, "dose": 0}, {"nome": "Pistazienpaste (rein)", "pac": 4, "pod": 3, "h2o": 0.02, "fat": 0.54, "dose": 100}, {"nome": "Haselnusspaste (rein)", "pac": 4, "pod": 3, "h2o": 0.02, "fat": 0.62, "dose": 100}, {"nome": "Zartbitterschokolade / Kakaomasse", "pac": 2, "pod": 1, "h2o": 0.02, "fat": 0.52, "dose": 100}, {"nome": "Zuckerhaltige Aromapaste (Kaffee, Vanille usw.)", "pac": 60, "pod": 60, "h2o": 0.15, "fat": 0, "dose": 40}, {"nome": "Zuckerhaltige Fruchtpaste (~50 % Zucker)", "pac": 55, "pod": 52, "h2o": 0.25, "fat": 0, "dose": 80}, {"nome": "Andere Paste (Werte selbst eingeben)", "pac": 0, "pod": 0, "h2o": 0.05, "fat": 0, "dose": 50}];
 function t(k){ return STR[k] !== undefined ? STR[k] : k; }
@@ -144,7 +154,30 @@ const C = {
   stab: {pac:0,   pod:0,   h2o:0,    ss:1,    fat:0},
   glu:  {pac:61,  pod:40,  h2o:.20,  ss:.80,  fat:0},   // sciroppo di glucosio DE 38-40, ~80 % secco
   inu:  {pac:12,  pod:10,  h2o:.05,  ss:.95,  fat:0},   // inulina in polvere
+  // senza lattosio: lattosio idrolizzato (~95 %) in glucosio + galattosio -> PAC ~2x, POD piu alto (stime)
+  latteSL:{pac:9.2, pod:2.4, h2o:.875, ss:.125, fat:.035},
+  pannaSL:{pac:5.7, pod:1.5, h2o:.58,  ss:.42,  fat:.35},
+  smpSL:  {pac:99,  pod:24,  h2o:.035, ss:.965, fat:.008},
+  // vegano: bevanda di soia non zuccherata, grasso vegetale puro, proteine vegetali in polvere (valori tipici)
+  bev:   {pac:1.5, pod:1.0, h2o:.905, ss:.095, fat:.02},
+  grasso:{pac:0,   pod:0,   h2o:0,    ss:1,    fat:1},
+  prot:  {pac:0,   pod:0,   h2o:.05,  ss:.95,  fat:.02},
+  // stabilizzanti: solo estratto secco (nessun PAC/POD)
+  add:  {pac:0,   pod:0,   h2o:0,    ss:1,    fat:0},
+  emu:  {pac:0,   pod:0,   h2o:0,    ss:1,    fat:0},
 };
+// valori tipici di partenza delle basi pronte (da sostituire con la scheda tecnica)
+const BASE_DEF = {crema:{pac:60,pod:55,h2o:3,fat:6}, crema_sl:{pac:60,pod:55,h2o:3,fat:6}, vegano:{pac:55,pod:50,h2o:3,fat:8}, sorbetto:{pac:80,pod:75,h2o:3,fat:0}};
+function baseDefaults(tipo){ const b = BASE_DEF[tipo] || BASE_DEF.crema; document.getElementById('aBpac').value = b.pac; document.getElementById('aBpod').value = b.pod; document.getElementById('aBh2o').value = b.h2o; document.getElementById('aBfat').value = b.fat; }
+function famVis(tipo){
+  const lat = (tipo === 'crema' || tipo === 'crema_sl');
+  document.querySelectorAll('.latteOnly').forEach(e=>e.classList.toggle('chk-hide', !lat));
+  document.querySelectorAll('.vegOnly').forEach(e=>e.classList.toggle('chk-hide', tipo !== 'vegano'));
+  const bg = parseFloat(document.getElementById('aBaseG').value);
+  document.querySelectorAll('.baseDet').forEach(e=>e.classList.toggle('chk-hide', !(bg > 0)));
+  const ll = document.getElementById('aLatteLbl'); if(ll && STR['f_latte_'+tipo]) ll.textContent = STR['f_latte_'+tipo];
+  const bl = document.getElementById('aBaseLbl'); if(bl && STR['f_base_'+tipo]) bl.textContent = STR['f_base_'+tipo];
+}
 const KF = 0.82;          // frazione di acqua congelata a temperatura di vetrina (sorbetto: 0.815)
 const KCRIO = 1.86;       // costante crioscopica dell'acqua (°C·kg/mol)
 const MW_SUC = 342;       // massa molare saccarosio
@@ -172,8 +205,8 @@ function popolaPaste(){
 
 function campi(){
   const tipo = document.getElementById('aTipo').value;
-  const isCrema = tipo === 'crema';
-  document.querySelectorAll('.cremaOnly').forEach(e=>e.classList.toggle('chk-hide', !isCrema));
+  const isCrema = tipo !== 'sorbetto';
+  document.querySelectorAll('.cremaOnly').forEach(e=>e.classList.toggle('chk-hide', !isCrema)); famVis(tipo);
   document.querySelectorAll('.sorbOnly').forEach(e=>e.classList.toggle('chk-hide', isCrema));
   const fIdx = parseInt(document.getElementById('aFrutta').value,10) || 0;
   const isAltro = !isCrema && fIdx === FRUTTA_DB.length-1;
@@ -184,8 +217,8 @@ function campi(){
 
 function calcolaRicetta(){
   const tipo = document.getElementById('aTipo').value;
-  const isCrema = tipo === 'crema';
-  document.querySelectorAll('.cremaOnly').forEach(e=>e.classList.toggle('chk-hide', !isCrema));
+  const isCrema = tipo !== 'sorbetto';
+  document.querySelectorAll('.cremaOnly').forEach(e=>e.classList.toggle('chk-hide', !isCrema)); famVis(tipo);
   document.querySelectorAll('.sorbOnly').forEach(e=>e.classList.toggle('chk-hide', isCrema));
   const fIdx = parseInt(document.getElementById('aFrutta').value,10) || 0;
   const isAltro = !isCrema && fIdx === FRUTTA_DB.length-1;
@@ -194,10 +227,20 @@ function calcolaRicetta(){
   const tot = Math.max(100, num('aTot',1000));
   const Tvet = num('aTvet',-13), Tcons = num('aTcons',-18), Tloc = num('aTloc',24), RH = Math.min(100, Math.max(0, num('aRh',55)));
   const dexShare = Math.min(1, Math.max(0, num('aDex',30)/100));
-  let stabDose = Math.max(0, num('aStab', isCrema?4:5));
+  let stabDose = Math.max(0, num('aStab', isCrema?4:5));      // neutro
+  const addDose = Math.max(0, num('aAdd', 0));                // addensante / stabilizzante puro
+  const emuDose = tipo==='sorbetto' ? 0 : Math.max(0, num('aEmu', 0));   // emulsionante (solo gelati con grassi)
   const humHigh = RH >= RH_HIGH;
-  const stabUsed = stabDose * (humHigh ? (1+STAB_HUM) : 1);
-  const stabG = stabUsed * tot/1000;
+  const humF = humHigh ? (1+STAB_HUM) : 1;
+  const stabUsed = (stabDose + addDose) * humF;
+  const stabG = stabDose * humF * tot/1000;
+  const addG = addDose * humF * tot/1000;
+  const emuG = emuDose * tot/1000;
+  const baseDose = Math.max(0, num('aBaseG', 0));
+  const baseG = baseDose * tot/1000;
+  const bh2o = Math.min(1, Math.max(0, num('aBh2o',3)/100));
+  const baseC = {pac:num('aBpac',0), pod:num('aBpod',0), h2o:bh2o, ss:1-bh2o, fat:Math.min(1,Math.max(0,num('aBfat',0)/100))};
+  const fam = tipo;
 
   // temperatura efficace in vetrina: il locale caldo scalda la superficie
   const dRoom = Math.max(0, Tloc - ROOM_REF) * ROOM_COEF;
@@ -218,14 +261,19 @@ function calcolaRicetta(){
     if(isAltro) fr = {nome:fr.nome, pac:num('aCpac',12), pod:num('aCpod',8), h2o:Math.min(1,Math.max(0,num('aCacq',85)/100))};
     fruitG = tot*Math.max(0,num('aFruttaPc',30))/100;
   }
-  const co = (k)=> k==='frutta' ? {pac:fr.pac,pod:fr.pod,h2o:fr.h2o,ss:1-fr.h2o,fat:0} : (k==='acqua' ? {pac:0,pod:0,h2o:1,ss:0,fat:0} : (k==='pasta' ? pastaC : C[k]));
+  const co = (k)=> k==='frutta' ? {pac:fr.pac,pod:fr.pod,h2o:fr.h2o,ss:1-fr.h2o,fat:0} : (k==='acqua' ? {pac:0,pod:0,h2o:1,ss:0,fat:0} : (k==='pasta' ? pastaC : (k==='base' ? baseC : ((fam==='crema_sl' && C[k+'SL']) ? C[k+'SL'] : C[k]))));
   const fixed = {};                      // ingredienti a dose scelta
   fixed.glu = Math.max(0,num('aGlu',0))*tot/1000;
   fixed.inu = Math.max(0,num('aInu',0))*tot/1000;
   fixed.pasta = pIdx===0 ? 0 : Math.max(0,num('aPastaG',0))*tot/1000;
-  fixed.stab = stabG;
+  fixed.stab = stabG; fixed.add = addG; fixed.emu = emuG; fixed.base = baseG;
   let bal;                                 // ingrediente che chiude il totale
-  if(isCrema){
+  if(fam==='vegano'){
+    fixed.grasso = Math.max(0,num('aGrasso',60))*tot/1000;
+    fixed.prot = Math.max(0,num('aProt',40))*tot/1000;
+    fixed.acqua = Math.max(0,num('aAcqC',0))*tot/1000;
+    bal = 'bev';
+  } else if(isCrema){
     fixed.panna = tot*Math.max(0,num('aPanna',10))/100;
     fixed.smp = Math.max(0,num('aSmp',45))*tot/1000;
     fixed.acqua = Math.max(0,num('aAcqC',0))*tot/1000;
@@ -250,7 +298,9 @@ function calcolaRicetta(){
   const feasible = g[bal] >= 0;
 
   // metriche
-  const ing = isCrema ? ['latte','panna','smp','sacc','dex','glu','inu','acqua','pasta','stab'] : ['frutta','acqua','sacc','dex','glu','inu','pasta','stab'];
+  const ing = fam==='vegano' ? ['bev','grasso','prot','sacc','dex','glu','inu','acqua','pasta','base','stab','add','emu']
+    : (isCrema ? ['latte','panna','smp','sacc','dex','glu','inu','acqua','pasta','base','stab','add','emu']
+               : ['frutta','acqua','sacc','dex','glu','inu','pasta','base','stab','add']);
   let pac=0,pod=0,W=0,ss=0,fat=0;
   ing.forEach(k=>{const c=co(k), q=Math.max(0,g[k]||0); pac+=q*c.pac; pod+=q*c.pod; W+=q*c.h2o; ss+=q*c.ss; fat+=q*c.fat;});
   pac/=tot; pod/=tot; const w100=W/tot*100, ssP=ss/tot*100, fatP=fat/tot*100;
@@ -272,11 +322,19 @@ function calcolaRicetta(){
   if(dew !== null) adv.push([dew > 8 ? 'w':'g', fmt(t('a_dew'), {d:dew.toFixed(1)})]);
   if(Tloc >= 28 && humHigh) adv.push(['b', t('a_both')]);
   if(!ssOk) adv.push(['w', ssP < ssR[0] ? t('solids_low') : t('solids_high')]);
+  if(stabDose>0 && (addDose>0 || emuDose>0)) adv.push(['b', t('a_neutro_dup')]);
+  if(baseDose>0 && (stabDose>0 || addDose>0 || emuDose>0)) adv.push(['b', t('a_base_stab')]);
+  if(stabDose+addDose+emuDose > 10) adv.push(['w', t('a_stab_high')]);
+  if(fam==='crema_sl') adv.push(['g', t('a_sl_info')]);
+  if(fam==='vegano') adv.push(['g', t('a_veg_info')]);
 
   // tabella
   const names = {latte:t('i_latte'),panna:t('i_panna'),smp:t('i_smp'),sacc:t('i_sacc'),dex:t('i_dex'),stab:t('i_stab'),glu:t('i_glu'),inu:t('i_inu'),pasta:(pIdx===0?t('i_pasta'):pst.nome),frutta:t('i_frutta')+' ('+(fr?fr.nome:'')+')',acqua:t('i_acqua')};
-  const rows = ing.map(k=>`<tr><td>${names[k]}</td><td class="n">${Math.max(0,g[k]).toFixed(0)} g</td><td class="n">${(Math.max(0,g[k])/tot*100).toFixed(1)} %</td></tr>`).join('');
-  window.__rec = ing.map(k=>`${names[k]}: ${Math.max(0,g[k]).toFixed(0)} g`).join('\n') + `\n${t('i_tot')}: ${tot.toFixed(0)} g`;
+  names.stab = t('i_neutro'); names.add = t('i_add'); names.emu = t('i_emu'); names.bev = t('i_bev'); names.grasso = t('i_grasso'); names.prot = t('i_prot'); names.base = t('i_base_'+fam);
+  if(fam==='crema_sl'){ names.latte = t('i_latte_sl'); names.panna = t('i_panna_sl'); names.smp = t('i_smp_sl'); }
+  const ingShow = ing.filter(k=>!((k==='base'||k==='add'||k==='emu') && !(g[k]>0)));
+  const rows = ingShow.map(k=>`<tr><td>${names[k]}</td><td class="n">${Math.max(0,g[k]).toFixed(0)} g</td><td class="n">${(Math.max(0,g[k])/tot*100).toFixed(1)} %</td></tr>`).join('');
+  window.__rec = ingShow.map(k=>`${names[k]}: ${Math.max(0,g[k]).toFixed(0)} g`).join('\n') + `\n${t('i_tot')}: ${tot.toFixed(0)} g`;
 
   const stato = !feasible ? 'low' : ((podOk && ssOk) ? 'ok' : 'high');
   const sub = (tx)=>`<div class="rt-sub">${tx}</div>`;
@@ -374,7 +432,8 @@ function mostraPaywall(){
 
 document.getElementById('aFrutta').addEventListener('change', campi);
 document.getElementById('aPasta').addEventListener('change', ()=>{ const i = parseInt(document.getElementById('aPasta').value,10)||0; document.getElementById('aPastaG').value = PASTE_DB[i].dose; campi(); });
-document.getElementById('aTipo').addEventListener('change', ()=>{ const c = document.getElementById('aTipo').value==='crema'; document.getElementById('aStab').value = c ? 4 : 5; document.getElementById('aDex').value = c ? 30 : 10; document.getElementById('aGlu').value = c ? 30 : 20; document.getElementById('aFruttaPc').value = 50; campi(); });
+document.getElementById('aTipo').addEventListener('change', ()=>{ const tp = document.getElementById('aTipo').value; const c = tp !== 'sorbetto'; document.getElementById('aStab').value = c ? 4 : 5; document.getElementById('aDex').value = tp==='crema_sl' ? 20 : (c ? 30 : 10); document.getElementById('aSmp').value = tp==='crema_sl' ? 55 : 45; document.getElementById('aGlu').value = c ? 30 : 20; document.getElementById('aFruttaPc').value = 50; document.getElementById('aBaseG').value = 0; baseDefaults(tp); campi(); });
+document.getElementById('aBaseG').addEventListener('input', campi);
 document.getElementById('aCalc').addEventListener('click', calcola);
 document.getElementById('aMeteo').addEventListener('click', ()=>{
   const st = document.getElementById('aMeteoSt');
@@ -392,7 +451,7 @@ document.getElementById('aMeteo').addEventListener('click', ()=>{
     }catch(e){ st.textContent = t('meteo_err'); }
   }, ()=>{ st.textContent = t('meteo_deny'); });
 });
-campi(); aggiornaNota();
+baseDefaults(document.getElementById('aTipo').value); campi(); aggiornaNota();
 
 // Preselezione da link (es. ?f=Succo%20di%20mela%20100%25&dex=100)
 (function(){try{const q=new URLSearchParams(location.search);const f=q.get('f');if(!f)return;
