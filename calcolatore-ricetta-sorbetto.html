@@ -55,6 +55,8 @@ table.rec tr.tot td{font-weight:800; border-top:2px solid var(--line);}
 .adv li.b{color:var(--bad);}
 .adv li.g{color:var(--ok);}
 .chk-hide{display:none !important;}
+.prodSel{margin-top:6px;}
+.prodHint{font-size:.78rem;color:var(--ink-soft);margin-top:4px;line-height:1.35;}
 .auto{font-style:normal;font-size:.78em;color:var(--ink-soft);font-weight:600;}
 input[disabled]{background:#f1ebe0;color:#7a6f63;}
 </style>
@@ -116,13 +118,14 @@ input[disabled]{background:#f1ebe0;color:#7a6f63;}
       <div class="field pastaAltro"><label>POD der Paste (pro 100 g)</label><input type="number" step="0.1" id="aPpod" value="10"></div>
       <div class="field pastaAltro"><label>Wasser in der Paste (%)</label><input type="number" step="1" min="0" max="100" id="aPacq" value="5"></div>
       <div class="field pastaAltro"><label>Fett in der Paste (%)</label><input type="number" step="1" min="0" max="100" id="aPfat" value="0"></div>
-      <div class="field"><label id="aBaseLbl">Fertige Milchbasis (g pro kg)</label><input type="number" step="5" min="0" id="aBaseG" value="0"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Firma (optional)</label><select id="aAz"><option value="">— keine: ich gebe die Werte selbst ein —</option></select><div class="prodHint">Wähle die Firma: Es öffnet sich die Liste ihrer Produkte. Die Dosis wird automatisch eingetragen, wenn sie lesbar ist; PAC, POD, Wasser und Fett sind typische, änderbare Werte (nimm die aus dem Datenblatt).</div></div>
+      <div class="field"><label id="aBaseLbl">Fertige Milchbasis (g pro kg)</label><input type="number" step="5" min="0" id="aBaseG" value="0"><select id="pBase" class="prodSel chk-hide"></select><div class="prodHint chk-hide" id="pBaseH"></div></div>
       <div class="field baseDet"><label>PAC der Basis (pro 100 g)</label><input type="number" step="1" id="aBpac" value="60"></div>
       <div class="field baseDet"><label>POD der Basis (pro 100 g)</label><input type="number" step="1" id="aBpod" value="55"></div>
       <div class="field baseDet"><label>Wasser in der Basis (%)</label><input type="number" step="1" min="0" max="100" id="aBh2o" value="3"></div>
       <div class="field baseDet"><label>Fett in der Basis (%)</label><input type="number" step="1" min="0" max="100" id="aBfat" value="6"></div>
-      <div class="field"><label>Neutro (g pro kg, Grunddosis)</label><input type="number" step="0.5" min="0" id="aStab" value="4"></div>
-      <div class="field"><label>Verdickungsmittel / reiner Stabilisator (g pro kg)</label><input type="number" step="0.5" min="0" id="aAdd" value="0"></div>
+      <div class="field"><label>Neutro (g pro kg, Grunddosis)</label><input type="number" step="0.5" min="0" id="aStab" value="4"><select id="pStab" class="prodSel chk-hide"></select><div class="prodHint chk-hide" id="pStabH"></div></div>
+      <div class="field"><label>Verdickungsmittel / reiner Stabilisator (g pro kg)</label><input type="number" step="0.5" min="0" id="aAdd" value="0"><select id="pAdd" class="prodSel chk-hide"></select><div class="prodHint chk-hide" id="pAddH"></div></div>
       <div class="field cremaOnly"><label>Emulgator (g pro kg)</label><input type="number" step="0.5" min="0" id="aEmu" value="0"></div>
     </div>
 
@@ -452,6 +455,56 @@ document.getElementById('aMeteo').addEventListener('click', ()=>{
   }, ()=>{ st.textContent = t('meteo_deny'); });
 });
 baseDefaults(document.getElementById('aTipo').value); campi(); aggiornaNota();
+// ---- Azienda -> elenco prodotti (basi, neutri, addensanti) dal portale ----
+(function(){
+  const URL_P = "calc-prodotti-de.js", PICK = "— Produkt wählen —", DOSE = "Angegebene Dosierung: ", NODOSE = "Dosierung nicht lesbar: Trage die Dosis aus dem Datenblatt selbst ein.", OFF = "Produktliste offline nicht verfügbar: Werte bitte von Hand eingeben.";
+  let D = null, loading = false;
+  const el = id => document.getElementById(id);
+  const fb = () => ({crema:'b_crema', crema_sl:'b_crema_sl', vegano:'b_vegano', sorbetto:'b_sorbetto'})[el('aTipo').value] || 'b_crema';
+  const SEL = [ {s:'pBase', i:'aBaseG', f:()=>fb(), max:250}, {s:'pStab', i:'aStab', f:()=>'n', max:30}, {s:'pAdd', i:'aAdd', f:()=>'a', max:30} ];
+  function load(cb){
+    if(D) return cb();
+    if(window.CALC_PRODOTTI){ D = window.CALC_PRODOTTI.d; return cb(); }
+    if(loading) return; loading = true;
+    const sc = document.createElement('script'); sc.src = URL_P;
+    sc.onload = ()=>{ D = window.CALC_PRODOTTI.d; loading = false; cb(); };
+    sc.onerror = ()=>{ loading = false; const a = el('aAz'); a.options[0].textContent = OFF; };
+    document.head.appendChild(sc);
+  }
+  function azList(){
+    const fams = [fb(), 'n', 'a'], cur = el('aAz').value, sel = el('aAz');
+    const names = Object.keys(D).filter(a => fams.some(f => D[a][f] && D[a][f].length)).sort((x,y)=>x.localeCompare(y));
+    sel.length = 1;
+    names.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
+    if(names.indexOf(cur) >= 0) sel.value = cur; else sel.value = '';
+  }
+  function prodLists(){
+    const az = el('aAz').value;
+    SEL.forEach(x => {
+      const s = el(x.s), h = el(x.s+'H'), items = (az && D[az] && D[az][x.f()]) || [];
+      s.innerHTML = ''; h.textContent = ''; h.classList.add('chk-hide');
+      if(!items.length){ s.classList.add('chk-hide'); return; }
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = PICK; s.appendChild(o0);
+      items.forEach((p, k) => { const o = document.createElement('option'); o.value = k; o.textContent = p[0] + (p[2] ? '  ·  ' + p[2] : ''); s.appendChild(o); });
+      s.classList.remove('chk-hide');
+    });
+  }
+  function onPick(x){
+    const s = el(x.s), h = el(x.s+'H'), az = el('aAz').value;
+    if(s.value === '' || !az) { h.textContent = ''; h.classList.add('chk-hide'); return; }
+    const p = D[az][x.f()][+s.value]; let msg;
+    if(p[1] > 0 && p[1] <= x.max){ const inp = el(x.i); inp.value = p[1]; inp.dispatchEvent(new Event('input', {bubbles:true})); inp.dispatchEvent(new Event('change', {bubbles:true})); msg = DOSE + (p[2] || p[1] + ' g/kg') + ' → ' + p[1] + ' g/kg'; }
+    else { const inp = el(x.i); inp.value = 0; inp.dispatchEvent(new Event('input', {bubbles:true})); msg = (p[2] ? DOSE + p[2] + '. ' : '') + NODOSE; }
+    h.textContent = msg; h.classList.remove('chk-hide');
+  }
+  function refresh(){ load(()=>{ azList(); prodLists(); }); }
+  el('aAz').addEventListener('focus', refresh); el('aAz').addEventListener('mousedown', refresh);
+  el('aAz').addEventListener('change', () => load(prodLists));
+  SEL.forEach(x => el(x.s).addEventListener('change', () => onPick(x)));
+  el('aTipo').addEventListener('change', () => { if(D){ azList(); prodLists(); } });
+  setTimeout(refresh, 800);
+})();
+
 
 // Preselezione da link (es. ?f=Succo%20di%20mela%20100%25&dex=100)
 (function(){try{const q=new URLSearchParams(location.search);const f=q.get('f');if(!f)return;
