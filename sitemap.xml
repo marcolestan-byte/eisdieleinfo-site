@@ -308,4 +308,22 @@
     <priority>0.6</priority>
   </url>
   <url><loc>https://eisdieleinfo.com/ricette-speciali.html</loc></url>
+  <url>
+    <loc>https://eisdieleinfo.com/gelato-sgranato-cristalli-cause-rimedi.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://eisdieleinfo.com/pac-vetrina-temperatura-gelato.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://eisdieleinfo.com/umidita-laboratorio-gelato-condensa-cristalli.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
