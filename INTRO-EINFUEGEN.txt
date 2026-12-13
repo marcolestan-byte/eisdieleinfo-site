@@ -1,0 +1,56 @@
+INTRO ANIMATA PER eisdieleinfo.com
+
+1) Carica il file intro-animato.html nella stessa cartella di index.html (eisdieleinfo.com).
+2) Apri index.html, cerca <body> (c'e' una sola volta) e incolla il blocco qui sotto SUBITO DOPO <body>.
+3) Salva e carica index.html. Per provarlo usa una finestra privata: l'intro si vede una volta per visita.
+   Con ?intro=0 nell'indirizzo l'intro non parte.
+
+In alternativa, quando il PC e' acceso, chiedimi di applicarlo: lo inserisco io nel tuo index.html attuale, in una copia nuova.
+
+----- INIZIO BLOCCO DA INCOLLARE -----
+<!-- GI-INTRO: intro animata (si vede una volta per visita, con "Salta"; non parte per i bot, con ?intro=0 o con movimento ridotto) -->
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('intro')==='0')return;
+    if(location.hash&&location.hash.length>1)return;
+    if(navigator.webdriver||/bot|crawl|spider|lighthouse|pagespeed|headless|prerender|slurp|bingpreview/i.test(navigator.userAgent||''))return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var seen=null;try{seen=sessionStorage.getItem('giIntroSeen')}catch(e){}
+    if(seen)return;
+    var sup=['it','de','en','es'],stored=null;
+    try{stored=localStorage.getItem('preferredLang')}catch(e){}
+    var langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+    var fromBrowser=null;for(var i=0;i<langs.length;i++){var l=(langs[i]||'').slice(0,2).toLowerCase();if(sup.indexOf(l)>-1){fromBrowser=l;break}}
+    var lang=(q.get('lang')&&sup.indexOf(q.get('lang'))>-1)?q.get('lang'):(stored&&sup.indexOf(stored)>-1)?stored:fromBrowser||'de';
+    var il=(lang==='de'||lang==='it')?lang:'en';
+    var label={it:'Salta',de:'Überspringen',en:'Skip'}[il];
+    var d=document,root=d.documentElement,prevOv=root.style.overflow;
+    var o=d.createElement('div');o.id='giIntro';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','EisdieleInfo');
+    o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#0E1A2B;opacity:1;transition:opacity .6s ease';
+    var f=d.createElement('iframe');f.src='intro-animato.html?lang='+il;f.title='EisdieleInfo';
+    f.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#0E1A2B';
+    var b=d.createElement('button');b.type='button';b.textContent=label+' ›';
+    b.style.cssText='position:absolute;top:14px;right:14px;z-index:2;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(10,20,36,.6);color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer';
+    o.appendChild(f);o.appendChild(b);
+    root.style.overflow='hidden';
+    d.body.insertBefore(o,d.body.firstChild);
+    var closed=false;
+    function close(){
+      if(closed)return;closed=true;
+      try{sessionStorage.setItem('giIntroSeen','1')}catch(e){}
+      window.removeEventListener('message',onMsg);d.removeEventListener('keydown',onKey);
+      o.style.opacity='0';
+      setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);root.style.overflow=prevOv;},650);
+    }
+    function onMsg(e){if(e.origin===location.origin&&e.data&&e.data.giIntro==='done')close()}
+    function onKey(e){if(e.key==='Escape')close()}
+    window.addEventListener('message',onMsg);d.addEventListener('keydown',onKey);
+    b.addEventListener('click',close);
+    setTimeout(close,40000); // sicurezza: se qualcosa si blocca, il sito si apre comunque
+  }catch(e){ try{document.documentElement.style.overflow=''}catch(_){} }
+})();
+</script>
+
+----- FINE BLOCCO -----
